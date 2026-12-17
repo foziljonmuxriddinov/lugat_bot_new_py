@@ -1,0 +1,1880 @@
+# -*- coding: utf-8 -*-
+"""English-Uzbek and Russian-Uzbek dictionaries + shared persistence helpers."""
+
+from __future__ import annotations
+
+import datetime
+import json
+import os
+import random
+import threading
+from typing import Any, Dict, List, Optional, Tuple
+
+try:
+    BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    BASE_DIR = os.getcwd()
+
+EN_PERSONAL_FILE = os.path.join(BASE_DIR, "mening_sozlarim.txt")
+RU_PERSONAL_FILE = os.path.join(BASE_DIR, "mening_rus_sozlarim.txt")
+DATA_FILE = os.path.join(BASE_DIR, "bot_malumot.json")
+
+_DATA_LOCK = threading.Lock()
+
+ASOSIY_SOZLAR = """
+mother|ona
+father|ota
+brother|aka-uka
+sister|opa-singil
+son|o'g'il
+daughter|qiz farzand
+grandmother|buvi
+grandfather|bobo
+uncle|amaki
+aunt|xola
+cousin|amakivachcha
+husband|er
+wife|xotin
+baby|chaqaloq
+child|bola
+boy|o'g'il bola
+girl|qiz bola
+man|erkak
+woman|ayol
+people|odamlar
+friend|do'st
+neighbor|qo'shni
+guest|mehmon
+teacher|o'qituvchi
+student|talaba
+pupil|o'quvchi
+doctor|shifokor
+nurse|hamshira
+driver|haydovchi
+farmer|dehqon
+worker|ishchi
+engineer|muhandis
+lawyer|advokat
+police|politsiya
+soldier|askar
+artist|rassom
+singer|xonanda
+writer|yozuvchi
+cook|oshpaz
+waiter|ofitsiant
+seller|sotuvchi
+buyer|xaridor
+boss|xo'jayin
+manager|menejer
+president|prezident
+king|shoh
+queen|malika
+enemy|dushman
+stranger|notanish
+human|inson
+head|bosh
+face|yuz
+eye|ko'z
+ear|quloq
+nose|burun
+mouth|og'iz
+tooth|tish
+hair|soch
+neck|bo'yin
+shoulder|yelka
+arm|bilak
+hand|qo'l
+finger|barmoq
+leg|oyoq
+foot|oyoq kafti
+knee|tizza
+chest|ko'krak
+back|orqa
+stomach|oshqozon
+heart|yurak
+blood|qon
+bone|suyak
+skin|teri
+brain|miya
+lip|lab
+beard|soqol
+fingernail|tirnoq
+throat|tomoq
+belly|qorin
+body|tana
+voice|ovoz
+health|sog'liq
+red|qizil
+blue|ko'k
+green|yashil
+yellow|sariq
+black|qora
+white|oq
+brown|jigarrang
+orange|to'q sariq
+pink|pushti
+purple|binafsha
+gray|kulrang
+gold|oltin
+silver|kumush
+color|rang
+dark|qorong'i
+light|yorug'
+one|bir
+two|ikki
+three|uch
+four|to'rt
+five|besh
+six|olti
+seven|yetti
+eight|sakkiz
+nine|to'qqiz
+ten|o'n
+eleven|o'n bir
+twelve|o'n ikki
+twenty|yigirma
+thirty|o'ttiz
+forty|qirq
+fifty|ellik
+sixty|oltmish
+seventy|yetmish
+eighty|sakson
+ninety|to'qson
+hundred|bir yuz
+thousand|ming
+million|million
+first|birinchi
+second|ikkinchi
+third|uchinchi
+last|oxirgi
+half|yarim
+zero|nol
+number|raqam
+time|vaqt
+hour|soat
+minute|daqiqa
+day|kun
+week|hafta
+month|oy
+year|yil
+today|bugun
+tomorrow|ertaga
+yesterday|kecha
+morning|ertalab
+afternoon|tushdan keyin
+evening|kechqurun
+night|tun
+noon|peshin
+midnight|yarim tun
+now|hozir
+soon|tez orada
+late|kech
+early|erta
+always|doim
+never|hech qachon
+sometimes|ba'zan
+often|tez-tez
+again|yana
+Monday|dushanba
+Tuesday|seshanba
+Wednesday|chorshanba
+Thursday|payshanba
+Friday|juma
+Saturday|shanba
+Sunday|yakshanba
+January|yanvar
+February|fevral
+March|mart
+April|aprel
+May|may
+June|iyun
+July|iyul
+August|avgust
+September|sentabr
+October|oktabr
+November|noyabr
+December|dekabr
+spring|bahor
+summer|yoz
+autumn|kuz
+winter|qish
+season|fasl
+calendar|kalendar
+date|sana
+past|o'tmish
+future|kelajak
+present|hozirgi zamon
+bread|non
+water|suv
+milk|sut
+tea|choy
+coffee|qahva
+juice|sharbat
+sugar|shakar
+salt|tuz
+pepper|qalampir
+oil|yog'
+butter|sariyog'
+cheese|pishloq
+egg|tuxum
+meat|go'sht
+beef|mol go'shti
+chicken|tovuq
+fish|baliq
+rice|guruch
+soup|sho'rva
+salad|salat
+apple|olma
+pear|nok
+grape|uzum
+banana|banan
+lemon|limon
+melon|qovun
+watermelon|tarvuz
+cherry|olcha
+apricot|o'rik
+peach|shaftoli
+pomegranate|anor
+fig|anjir
+strawberry|qulupnay
+plum|olxo'ri
+potato|kartoshka
+tomato|pomidor
+cucumber|bodring
+onion|piyoz
+garlic|sarimsoq
+carrot|sabzi
+cabbage|karam
+pumpkin|qovoq
+eggplant|baqlajon
+bean|loviya
+nut|yong'oq
+almond|bodom
+honey|asal
+jam|murabbo
+cake|tort
+cookie|pechenye
+candy|konfet
+ice cream|muzqaymoq
+chocolate|shokolad
+flour|un
+noodles|lag'mon
+dumpling|manti
+breakfast|nonushta
+lunch|tushlik
+dinner|kechki ovqat
+food|ovqat
+meal|taom
+drink|ichimlik
+hungry|och
+thirsty|chanqoq
+delicious|mazali
+sweet|shirin
+sour|nordon
+bitter|achchiq
+spicy|o'tkir
+fresh|yangi
+hot|issiq
+cold|sovuq
+warm|iliq
+cool|salqin
+cup|piyola
+glass|stakan
+plate|likopcha
+bowl|kosa
+spoon|qoshiq
+fork|vilka
+knife|pichoq
+pot|qozon
+bottle|shisha
+kitchen|oshxona
+table|stol
+chair|stul
+bed|karavot
+sofa|divan
+carpet|gilam
+curtain|parda
+mirror|ko'zgu
+lamp|chiroq
+clock|devor soati
+key|kalit
+lock|qulf
+door|eshik
+window|deraza
+wall|devor
+floor|pol
+roof|tom
+ceiling|shift
+stairs|zina
+room|xona
+bedroom|yotoqxona
+bathroom|hammom
+garden|bog'
+yard|hovli
+gate|darvoza
+fence|to'siq
+house|uy
+home|maskan
+apartment|kvartira
+building|bino
+shelf|javon
+box|quti
+bag|sumka
+basket|savat
+blanket|ko'rpa
+pillow|yostiq
+towel|sochiq
+soap|sovun
+shampoo|shampun
+toothbrush|tish cho'tkasi
+brush|cho'tka
+broom|supurgi
+bucket|chelak
+shirt|ko'ylak
+trousers|shim
+dress|libos
+skirt|yubka
+jacket|kurtka
+coat|palto
+hat|shlyapa
+cap|kepka
+shoes|poyabzal
+boots|etik
+socks|paypoq
+gloves|qo'lqop
+scarf|ro'mol
+belt|kamar
+pocket|cho'ntak
+button|tugma
+clothes|kiyim
+uniform|forma
+umbrella|soyabon
+glasses|ko'zoynak
+watch|qo'l soati
+ring|uzuk
+necklace|marjon
+sun|quyosh
+moon|oy yuzi
+star|yulduz
+sky|osmon
+cloud|bulut
+rain|yomg'ir
+snow|qor
+wind|shamol
+storm|bo'ron
+fog|tuman
+ice|muz
+fire|olov
+earth|yer
+world|dunyo
+mountain|tog'
+hill|tepalik
+valley|vodiy
+river|daryo
+lake|ko'l
+sea|dengiz
+ocean|okean
+island|orol
+desert|cho'l
+forest|o'rmon
+field|dala
+tree|daraxt
+flower|gul
+grass|o't
+leaf|barg
+root|ildiz
+seed|urug'
+stone|tosh
+sand|qum
+mud|loy
+dust|chang
+road|yo'l
+bridge|ko'prik
+street|ko'cha
+village|qishloq
+city|shahar
+country|mamlakat
+capital|poytaxt
+market|bozor
+shop|do'kon
+bank|bank
+hospital|kasalxona
+pharmacy|dorixona
+school|maktab
+university|universitet
+library|kutubxona
+museum|muzey
+theater|teatr
+cinema|kinoteatr
+park|xiyobon
+mosque|masjid
+restaurant|restoran
+hotel|mehmonxona
+station|vokzal
+airport|aeroport
+factory|zavod
+office|idora
+post office|pochta bo'limi
+stadium|stadion
+square|maydon
+dog|it
+cat|mushuk
+horse|ot
+cow|sigir
+sheep|qo'y
+goat|echki
+donkey|eshak
+camel|tuya
+pig|cho'chqa
+rabbit|quyon
+mouse|sichqon
+wolf|bo'ri
+fox|tulki
+bear|ayiq
+lion|sher
+tiger|yo'lbars
+elephant|fil
+monkey|maymun
+deer|kiyik
+bird|qush
+eagle|burgut
+duck|o'rdak
+goose|g'oz
+rooster|xo'roz
+pigeon|kaptar
+snake|ilon
+frog|baqa
+fly|pashsha
+bee|asalari
+ant|chumoli
+butterfly|kapalak
+spider|o'rgimchak
+worm|qurt
+turtle|toshbaqa
+car|mashina
+bus|avtobus
+train|poyezd
+plane|samolyot
+bicycle|velosiped
+motorcycle|mototsikl
+taxi|taksi
+ship|kema
+boat|qayiq
+truck|yuk mashinasi
+subway|metro
+ticket|chipta
+passport|pasport
+map|xarita
+trip|sayohat
+journey|safar
+luggage|bagaj
+weather|ob-havo
+temperature|harorat
+rainy|yomg'irli
+sunny|quyoshli
+cloudy|bulutli
+windy|shamolli
+north|shimol
+south|janub
+east|sharq
+west|g'arb
+left|chap
+right|o'ng
+straight|to'g'riga
+near|yaqin
+far|uzoq
+here|bu yerda
+there|u yerda
+up|yuqori
+down|past
+inside|ichida
+outside|tashqarida
+front|old
+behind|orqada
+between|orasida
+corner|burchak
+center|markaz
+side|yon
+top|tepa
+bottom|tag
+to go|bormoq
+to come|kelmoq
+to eat|yemoq
+to drink|ichmoq
+to sleep|uxlamoq
+to wake up|uyg'onmoq
+to sit|o'tirmoq
+to stand|tik turmoq
+to walk|yurmoq
+to run|yugurmoq
+to jump|sakramoq
+to swim|suzmoq
+to fly|uchmoq
+to climb|chiqmoq
+to fall|yiqilmoq
+to rise|ko'tarilmoq
+to see|ko'rmoq
+to look|qaramoq
+to watch|tomosha qilmoq
+to hear|eshitmoq
+to listen|tinglamoq
+to speak|gapirmoq
+to say|aytmoq
+to tell|so'zlab bermoq
+to ask|so'ramoq
+to answer|javob bermoq
+to call|chaqirmoq
+to shout|qichqirmoq
+to whisper|pichirlamoq
+to read|o'qimoq
+to write|yozmoq
+to draw|chizmoq
+to learn|o'rganmoq
+to teach|o'rgatmoq
+to study|ta'lim olmoq
+to know|bilmoq
+to think|o'ylamoq
+to understand|tushunmoq
+to remember|eslamoq
+to forget|unutmoq
+to believe|ishonmoq
+to hope|umid qilmoq
+to wish|tilamoq
+to want|xohlamoq
+to need|kerak bo'lmoq
+to like|yoqtirmoq
+to love|sevmoq
+to hate|nafratlanmoq
+to fear|qo'rqmoq
+to laugh|kulmoq
+to cry|yig'lamoq
+to smile|jilmaymoq
+to feel|his qilmoq
+to give|bermoq
+to take|olmoq
+to bring|olib kelmoq
+to carry|ko'tarib yurmoq
+to put|qo'ymoq
+to hold|ushlamoq
+to keep|saqlamoq
+to find|topmoq
+to lose|yo'qotmoq
+to search|izlamoq
+to open|ochmoq
+to close|yopmoq
+to push|itarmoq
+to pull|tortmoq
+to throw|otmoq
+to catch|ushlab olmoq
+to cut|kesmoq
+to break|sindirmoq
+to build|qurmoq
+to make|yasamoq
+to do|qilmoq
+to work|ishlamoq
+to play|o'ynamoq
+to rest|dam olmoq
+to help|yordam bermoq
+to wait|kutmoq
+to meet|uchrashmoq
+to visit|tashrif buyurmoq
+to invite|taklif qilmoq
+to send|yubormoq
+to receive|qabul qilmoq
+to buy|sotib olmoq
+to sell|sotmoq
+to pay|to'lamoq
+to cost|narxi bo'lmoq
+to spend|sarflamoq
+to save|tejamoq
+to earn|pul ishlamoq
+to borrow|qarz olmoq
+to lend|qarz bermoq
+to cook|pishirmoq
+to wash|yuvmoq
+to clean|tozalamoq
+to dress|kiyinmoq
+to wear|kiymoq
+to change|o'zgartirmoq
+to start|boshlamoq
+to finish|tugatmoq
+to continue|davom etmoq
+to stop|to'xtamoq
+to try|urinmoq
+to use|foydalanmoq
+to choose|tanlamoq
+to decide|qaror qilmoq
+to agree|rozi bo'lmoq
+to refuse|rad etmoq
+to allow|ruxsat bermoq
+to forbid|taqiqlamoq
+to prepare|tayyorlamoq
+to plan|rejalashtirmoq
+to win|g'alaba qozonmoq
+to fight|jang qilmoq
+to live|yashamoq
+to die|vafot etmoq
+to be born|tug'ilmoq
+to grow|o'smoq
+to marry|uylanmoq
+to travel|sayohat qilmoq
+to arrive|yetib kelmoq
+to leave|ketmoq
+to return|qaytmoq
+to enter|kirmoq
+to exit|chiqib ketmoq
+to follow|ergashmoq
+to lead|boshqarmoq
+to turn|burilmoq
+to move|ko'chmoq
+to stay|qolmoq
+to happen|yuz bermoq
+to become|bo'lmoq
+to seem|ko'rinmoq
+to show|ko'rsatmoq
+to explain|tushuntirmoq
+to describe|ta'riflamoq
+to translate|tarjima qilmoq
+to repeat|takrorlamoq
+to practice|mashq qilmoq
+to pass|o'tmoq
+to fail|muvaffaqiyatsiz bo'lmoq
+to check|tekshirmoq
+to count|sanamoq
+to measure|o'lchamoq
+to compare|solishtirmoq
+to connect|bog'lamoq
+to join|qo'shilmoq
+to share|bo'lishmoq
+to divide|taqsimlamoq
+to add|qo'shmoq
+to remove|olib tashlamoq
+to fill|to'ldirmoq
+to pour|quymoq
+to burn|yoqmoq
+to melt|erimoq
+to freeze|muzlamoq
+to shine|yaltiramoq
+to sing|kuylamoq
+to dance|raqsga tushmoq
+to paint|bo'yamoq
+to photograph|suratga olmoq
+to record|yozib olmoq
+to download|yuklab olmoq
+to install|o'rnatmoq
+to delete|o'chirmoq
+to print|chop etmoq
+to type|terib yozmoq
+to click|bosmoq
+to charge|quvvatlamoq
+to repair|ta'mirlamoq
+to drive|haydamoq
+to ride|minmoq
+to shave|soqol olmoq
+to hurt|og'rimoq
+to heal|davolamoq
+to breathe|nafas olmoq
+to sneeze|aksirmoq
+to cough|yo'talmoq
+to bite|tishlamoq
+to kick|tepmoq
+to touch|tegmoq
+to smell|hidlamoq
+to taste|tatib ko'rmoq
+to dream|tush ko'rmoq
+to pray|ibodat qilmoq
+to thank|rahmat aytmoq
+to welcome|kutib olmoq
+to greet|salomlashmoq
+to apologize|uzr so'ramoq
+to promise|va'da bermoq
+to lie|yolg'on gapirmoq
+to cheat|aldamoq
+to steal|o'g'irlamoq
+to hide|yashirmoq
+to escape|qochmoq
+to chase|quvmoq
+to guess|taxmin qilmoq
+to argue|bahslashmoq
+to complain|shikoyat qilmoq
+to blame|ayblamoq
+to forgive|kechirmoq
+to protect|himoya qilmoq
+to rescue|qutqarmoq
+big|katta
+small|kichik
+long|uzun
+short|qisqa
+tall|baland
+low|pastak
+wide|keng
+narrow|tor
+thick|qalin
+thin|yupqa
+heavy|og'ir
+lightweight|yengil
+fast|tez
+slow|sekin
+new|yangi narsa
+old|eski
+young|yosh
+beautiful|chiroyli
+ugly|xunuk
+good|yaxshi
+bad|yomon
+nice|yoqimli
+great|ajoyib
+best|eng yaxshi
+worst|eng yomon
+better|yaxshiroq
+easy|oson
+difficult|qiyin
+simple|sodda
+complicated|murakkab
+important|muhim
+useful|foydali
+dangerous|xavfli
+safe|xavfsiz
+dirty|iflos
+empty|bo'sh
+full|to'la
+rich|boy
+poor|kambag'al
+cheap|arzon
+expensive|qimmat
+free|bepul
+busy|band
+quiet|jim
+noisy|shovqinli
+strong|kuchli
+weak|zaif
+brave|jasur
+smart|aqlli
+stupid|ahmoq
+clever|zehnli
+wise|donishmand
+lazy|dangasa
+hardworking|mehnatkash
+kind|mehribon
+polite|xushmuomala
+rude|qo'pol
+honest|halol
+generous|saxiy
+greedy|ochko'z
+shy|uyatchan
+funny|kulgili
+serious|jiddiy
+sad|g'amgin
+happy|xursand
+angry|jahldor
+tired|charchagan
+sleepy|uyqusi kelgan
+sick|kasal
+healthy|sog'lom
+alive|tirik
+dead|o'lik
+true|haqiqiy
+false|yolg'on
+correct|to'g'ri
+wrong|noto'g'ri
+possible|mumkin
+impossible|mumkin emas
+ready|tayyor
+different|boshqacha
+same|bir xil
+similar|o'xshash
+special|maxsus
+famous|mashhur
+popular|ommabop
+modern|zamonaviy
+ancient|qadimiy
+local|mahalliy
+foreign|xorijiy
+national|milliy
+public|ommaviy
+private|shaxsiy
+common|umumiy
+main|asosiy
+only|yagona
+whole|butun
+enough|yetarli
+many|ko'p
+few|kam
+some|ba'zi
+all|hamma
+every|har
+each|har bir
+other|boshqa
+more|ko'proq
+less|kamroq
+most|eng ko'p
+very|juda
+too|haddan tashqari
+quite|ancha
+almost|deyarli
+just|hozirgina
+already|allaqachon
+still|hali ham
+yet|hali
+also|ham
+maybe|balki
+perhaps|ehtimol
+really|haqiqatan
+quickly|tezda
+slowly|asta
+carefully|ehtiyotkorlik bilan
+together|birga
+alone|yolg'iz
+and|va
+or|yoki
+but|lekin
+because|chunki
+if|agar
+when|qachon
+where|qayerda
+what|nima
+who|kim
+why|nega
+how|qanday
+which|qaysi
+whose|kimning
+how much|qancha
+yes|ha
+no|yo'q
+please|iltimos
+thanks|rahmat
+sorry|kechirasiz
+hello|salom
+goodbye|xayr
+welcome|xush kelibsiz
+excuse me|uzr
+I|men
+you|sen
+he|u
+we|biz
+they|ular
+my|mening
+your|sening
+his|uning
+our|bizning
+this|bu
+that|o'sha
+these|bular
+those|o'shalar
+with|bilan
+on|ustida
+under|ostida
+before|oldin
+after|keyin
+during|davomida
+until|gacha
+for|uchun
+about|haqida
+against|qarshi
+through|orqali
+book|kitob
+notebook|daftar
+pen|ruchka
+pencil|qalam
+paper|qog'oz
+lesson|dars
+homework|uy vazifasi
+exam|imtihon
+test|sinov
+question|savol
+word|so'z
+sentence|gap
+letter|harf
+language|til
+grammar|grammatika
+dictionary|lug'at
+vocabulary|so'z boyligi
+pronunciation|talaffuz
+meaning|ma'no
+example|misol
+mistake|xato
+grade|baho
+class|sinf
+course|kurs
+subject|fan
+history|tarix
+geography|geografiya
+mathematics|matematika
+science|ilm
+physics|fizika
+chemistry|kimyo
+biology|biologiya
+literature|adabiyot
+music|musiqa
+art|san'at
+sport|sport
+football|futbol
+game|o'yin
+team|jamoa
+coach|murabbiy
+job|kasb
+salary|maosh
+company|kompaniya
+meeting|yig'ilish
+contract|shartnoma
+project|loyiha
+plan|reja
+goal|maqsad
+dream|orzu
+success|muvaffaqiyat
+failure|muvaffaqiyatsizlik
+experience|tajriba
+skill|ko'nikma
+knowledge|bilim
+education|ta'lim
+idea|g'oya
+problem|muammo
+solution|yechim
+reason|sabab
+result|natija
+change|o'zgarish
+chance|imkoniyat
+choice|tanlov
+rule|qoida
+law|qonun
+rights|huquqlar
+freedom|erkinlik
+peace|tinchlik
+war|urush
+life|hayot
+death|o'lim
+love|sevgi
+fear|qo'rquv
+hope|umid
+joy|quvonch
+pain|og'riq
+power|kuch
+energy|energiya
+price|narx
+money|pul
+cash|naqd pul
+card|karta
+coin|tanga
+tax|soliq
+business|biznes
+trade|savdo
+profit|foyda
+loss|zarar
+debt|qarz
+gift|sovg'a
+party|ziyofat
+holiday|ta'til
+wedding|to'y
+birthday|tug'ilgan kun
+celebration|tantana
+tradition|an'ana
+culture|madaniyat
+religion|din
+god|xudo
+news|yangilik
+story|hikoya
+poem|she'r
+song|qo'shiq
+movie|film
+picture|rasm
+photo|surat
+message|xabar
+mail|xat
+phone|telefon
+computer|kompyuter
+laptop|noutbuk
+internet|internet
+website|veb-sayt
+email|elektron pochta
+password|parol
+screen|ekran
+keyboard|klaviatura
+file|fayl
+program|dastur
+application|ilova
+software|dasturiy ta'minot
+code|kod
+data|ma'lumot
+network|tarmoq
+battery|batareya
+camera|kamera
+television|televizor
+radio|radio
+machine|mexanizm
+tool|asbob
+hammer|bolg'a
+axe|bolta
+saw|arra
+nail|mix
+rope|arqon
+wire|sim
+glue|yelim
+paint|bo'yoq
+metal|metall
+wood|yog'och
+window glass|oyna
+plastic|plastik
+cotton|paxta
+silk|ipak
+wool|jun
+leather|charm
+coal|ko'mir
+gas|gaz
+electricity|elektr toki
+petroleum|neft
+"""
+
+RUS_SOZLAR = """
+мать|ona
+отец|ota
+брат|aka-uka
+сестра|opa-singil
+сын|o'g'il
+дочь|qiz farzand
+бабушка|buvi
+дедушка|bobo
+дядя|amaki
+тётя|xola
+муж|er
+жена|xotin
+ребёнок|bola
+мальчик|o'g'il bola
+девочка|qiz bola
+мужчина|erkak
+женщина|ayol
+люди|odamlar
+друг|do'st
+сосед|qo'shni
+гость|mehmon
+семья|oila
+учитель|o'qituvchi
+студент|talaba
+ученик|o'quvchi
+врач|shifokor
+медсестра|hamshira
+водитель|haydovchi
+рабочий|ishchi
+инженер|muhandis
+юрист|huquqshunos
+полиция|politsiya
+солдат|askar
+художник|rassom
+певец|xonanda
+писатель|yozuvchi
+повар|oshpaz
+продавец|sotuvchi
+покупатель|xaridor
+начальник|boshliq
+директор|direktor
+человек|inson
+голова|bosh
+лицо|yuz
+глаз|ko'z
+ухо|quloq
+нос|burun
+рот|og'iz
+зуб|tish
+волосы|soch
+шея|bo'yin
+плечо|yelka
+рука|qo'l
+палец|barmoq
+нога|oyoq
+колено|tizza
+спина|orqa
+сердце|yurak
+кровь|qon
+мозг|miya
+тело|tana
+голос|ovoz
+здоровье|sog'liq
+красный|qizil
+синий|ko'k
+зелёный|yashil
+жёлтый|sariq
+чёрный|qora
+белый|oq
+коричневый|jigarrang
+оранжевый|to'q sariq
+розовый|pushti
+фиолетовый|binafsha
+серый|kulrang
+золотой|oltin
+серебряный|kumush
+цвет|rang
+тёмный|qorong'i
+светлый|yorug'
+один|bir
+два|ikki
+три|uch
+четыре|to'rt
+пять|besh
+шесть|olti
+семь|yetti
+восемь|sakkiz
+девять|to'qqiz
+десять|o'n
+двадцать|yigirma
+тридцать|o'ttiz
+сорок|qirq
+пятьдесят|ellik
+сто|yuz
+тысяча|ming
+миллион|million
+первый|birinchi
+второй|ikkinchi
+третий|uchinchi
+последний|oxirgi
+число|raqam
+время|vaqt
+час|soat
+минута|daqiqa
+секунда|soniya
+день|kun
+неделя|hafta
+месяц|oy
+год|yil
+сегодня|bugun
+завтра|ertaga
+вчера|kecha
+утро|ertalab
+вечер|kechqurun
+ночь|tun
+сейчас|hozir
+скоро|tez orada
+поздно|kech
+рано|erta
+всегда|doim
+никогда|hech qachon
+иногда|ba'zan
+часто|tez-tez
+снова|yana
+понедельник|dushanba
+вторник|seshanba
+среда|chorshanba
+четверг|payshanba
+пятница|juma
+суббота|shanba
+воскресенье|yakshanba
+весна|bahor
+лето|yoz
+осень|kuz
+зима|qish
+прошлое|o'tmish
+будущее|kelajak
+настоящее|hozirgi zamon
+хлеб|non
+вода|suv
+молоко|sut
+чай|choy
+кофе|qahva
+сок|sharbat
+сахар|shakar
+соль|tuz
+масло|yog'
+сыр|pishloq
+яйцо|tuxum
+мясо|go'sht
+курица|tovuq
+рыба|baliq
+рис|guruch
+суп|sho'rva
+салат|salat
+яблоко|olma
+груша|nok
+виноград|uzum
+банан|banan
+лимон|limon
+дыня|qovun
+арбуз|tarvuz
+вишня|olcha
+персик|shaftoli
+гранат|anor
+клубника|qulupnay
+картофель|kartoshka
+помидор|pomidor
+огурец|bodring
+лук|piyoz
+чеснок|sarimsoq
+морковь|sabzi
+капуста|karam
+мёд|asal
+торт|tort
+печенье|pechenye
+конфета|konfet
+мороженое|muzqaymoq
+шоколад|shokolad
+завтрак|nonushta
+обед|tushlik
+ужин|kechki ovqat
+еда|ovqat
+напиток|ichimlik
+голодный|och
+вкусный|mazali
+сладкий|shirin
+кислый|nordon
+горький|achchiq
+свежий|yangi
+горячий|issiq
+холодный|sovuq
+тёплый|iliq
+чашка|piyola
+стакан|stakan
+тарелка|likopcha
+ложка|qoshiq
+вилка|vilka
+нож|pichoq
+бутылка|shisha
+кухня|oshxona
+стол|stol
+стул|stul
+кровать|karavot
+диван|divan
+ковёр|gilam
+зеркало|ko'zgu
+лампа|chiroq
+ключ|kalit
+замок|qulf
+дверь|eshik
+окно|deraza
+стена|devor
+пол|pol
+крыша|tom
+комната|xona
+спальня|yotoqxona
+ванная|hammom
+сад|bog'
+двор|hovli
+дом|uy
+квартира|kvartira
+здание|bino
+полка|javon
+сумка|sumka
+подушка|yostiq
+одеяло|ko'rpa
+полотенце|sochiq
+мыло|sovun
+рубашка|ko'ylak
+брюки|shim
+платье|libos
+куртка|kurtka
+пальто|palto
+шапка|shlyapa
+обувь|poyabzal
+носки|paypoq
+одежда|kiyim
+зонт|soyabon
+очки|ko'zoynak
+часы|qo'l soati
+кольцо|uzuk
+солнце|quyosh
+луна|oy
+звезда|yulduz
+небо|osmon
+облако|bulut
+дождь|yomg'ir
+снег|qor
+ветер|shamol
+огонь|olov
+земля|yer
+мир|dunyo
+гора|tog'
+река|daryo
+озеро|ko'l
+море|dengiz
+океан|okean
+остров|orol
+пустыня|cho'l
+лес|o'rmon
+поле|dala
+дерево|daraxt
+цветок|gul
+трава|o't
+лист|barg
+камень|tosh
+песок|qum
+дорога|yo'l
+мост|ko'prik
+улица|ko'cha
+деревня|qishloq
+город|shahar
+страна|mamlakat
+столица|poytaxt
+рынок|bozor
+магазин|do'kon
+банк|bank
+больница|kasalxona
+аптека|dorixona
+школа|maktab
+университет|universitet
+библиотека|kutubxona
+музей|muzey
+театр|teatr
+кино|kino
+парк|xiyobon
+ресторан|restoran
+гостиница|mehmonxona
+вокзал|vokzal
+аэропорт|aeroport
+офис|idora
+стадион|stadion
+собака|it
+кошка|mushuk
+лошадь|ot
+корова|sigir
+овца|qo'y
+кролик|quyon
+мышь|sichqon
+волк|bo'ri
+лиса|tulki
+медведь|ayiq
+лев|sher
+тигр|yo'lbars
+слон|fil
+птица|qush
+орёл|burgut
+змея|ilon
+пчела|asalari
+бабочка|kapalak
+машина|mashina
+автобус|avtobus
+поезд|poyezd
+самолёт|samolyot
+велосипед|velosiped
+такси|taksi
+корабль|kema
+метро|metro
+билет|chipta
+паспорт|pasport
+карта|xarita
+путешествие|sayohat
+погода|ob-havo
+температура|harorat
+север|shimol
+юг|janub
+восток|sharq
+запад|g'arb
+левый|chap
+правый|o'ng
+прямо|to'g'riga
+близко|yaqin
+далеко|uzoq
+здесь|bu yerda
+там|u yerda
+вверх|yuqori
+вниз|past
+внутри|ichida
+снаружи|tashqarida
+центр|markaz
+идти|bormoq
+приходить|kelmoq
+есть|yemoq
+пить|ichmoq
+спать|uxlamoq
+просыпаться|uyg'onmoq
+сидеть|o'tirmoq
+стоять|tik turmoq
+бежать|yugurmoq
+прыгать|sakramoq
+плавать|suzmoq
+летать|uchmoq
+видеть|ko'rmoq
+смотреть|qaramoq
+слышать|eshitmoq
+слушать|tinglamoq
+говорить|gapirmoq
+сказать|aytmoq
+спрашивать|so'ramoq
+отвечать|javob bermoq
+читать|o'qimoq
+писать|yozmoq
+рисовать|chizmoq
+учиться|o'rganmoq
+учить|o'rgatmoq
+знать|bilmoq
+думать|o'ylamoq
+понимать|tushunmoq
+помнить|eslamoq
+забывать|unutmoq
+верить|ishonmoq
+надеяться|umid qilmoq
+хотеть|xohlamoq
+любить|sevmoq
+бояться|qo'rqmoq
+смеяться|kulmoq
+плакать|yig'lamoq
+улыбаться|jilmaymoq
+чувствовать|his qilmoq
+давать|bermoq
+брать|olmoq
+искать|izlamoq
+находить|topmoq
+терять|yo'qotmoq
+открывать|ochmoq
+закрывать|yopmoq
+строить|qurmoq
+делать|qilmoq
+работать|ishlamoq
+играть|o'ynamoq
+отдыхать|dam olmoq
+помогать|yordam bermoq
+ждать|kutmoq
+встречать|uchrashmoq
+отправлять|yubormoq
+получать|qabul qilmoq
+покупать|sotib olmoq
+продавать|sotmoq
+платить|to'lamoq
+готовить|tayyorlamoq
+мыть|yuvmoq
+чистить|tozalamoq
+начинать|boshlamoq
+заканчивать|tugatmoq
+продолжать|davom etmoq
+останавливаться|to'xtamoq
+пробовать|urinmoq
+использовать|foydalanmoq
+выбирать|tanlamoq
+решать|qaror qilmoq
+побеждать|g'alaba qozonmoq
+жить|yashamoq
+путешествовать|sayohat qilmoq
+возвращаться|qaytmoq
+объяснять|tushuntirmoq
+переводить|tarjima qilmoq
+повторять|takrorlamoq
+проверять|tekshirmoq
+считать|sanamoq
+делиться|bo'lishmoq
+добавлять|qo'shmoq
+удалять|o'chirmoq
+загружать|yuklab olmoq
+петь|kuylamoq
+танцевать|raqsga tushmoq
+водить|haydamoq
+благодарить|rahmat aytmoq
+извиняться|uzr so'ramoq
+обещать|va'da bermoq
+прощать|kechirmoq
+защищать|himoya qilmoq
+большой|katta
+маленький|kichik
+длинный|uzun
+короткий|qisqa
+высокий|baland
+низкий|past
+широкий|keng
+узкий|tor
+толстый|qalin
+тонкий|yupqa
+тяжёлый|og'ir
+лёгкий|yengil
+быстрый|tez
+медленный|sekin
+новый|yangi
+старый|eski
+молодой|yosh
+красивый|chiroyli
+хороший|yaxshi
+плохой|yomon
+отличный|ajoyib
+лучший|eng yaxshi
+простой|sodda
+сложный|murakkab
+важный|muhim
+полезный|foydali
+опасный|xavfli
+безопасный|xavfsiz
+чистый|toza
+грязный|iflos
+пустой|bo'sh
+полный|to'la
+богатый|boy
+бедный|kambag'al
+дешёвый|arzon
+дорогой|qimmat
+бесплатный|bepul
+занятой|band
+тихий|tinch
+громкий|baland ovozli
+сильный|kuchli
+слабый|zaif
+умный|aqlli
+добрый|mehribon
+вежливый|xushmuomala
+честный|halol
+смешной|kulgili
+серьёзный|jiddiy
+грустный|g'amgin
+счастливый|baxtli
+уставший|charchagan
+больной|kasal
+здоровый|sog'lom
+правильный|to'g'ri
+неправильный|noto'g'ri
+готовый|tayyor
+разный|har xil
+одинаковый|bir xil
+известный|mashhur
+современный|zamonaviy
+иностранный|xorijiy
+главный|asosiy
+много|ko'p
+мало|kam
+все|hamma
+каждый|har bir
+другой|boshqa
+больше|ko'proq
+меньше|kamroq
+очень|juda
+почти|deyarli
+уже|allaqachon
+ещё|hali
+тоже|ham
+может быть|balki
+быстро|tezda
+медленно|asta
+вместе|birga
+один|yolg'iz
+да|ha
+нет|yo'q
+пожалуйста|iltimos
+спасибо|rahmat
+извините|kechirasiz
+привет|salom
+пока|xayr
+добро пожаловать|xush kelibsiz
+я|men
+ты|sen
+он|u
+она|u ayol
+мы|biz
+вы|siz
+они|ular
+книга|kitob
+тетрадь|daftar
+ручка|ruchka
+карандаш|qalam
+бумага|qog'oz
+урок|dars
+задание|vazifa
+экзамен|imtihon
+вопрос|savol
+слово|so'z
+предложение|gap
+буква|harf
+язык|til
+грамматика|grammatika
+словарь|lug'at
+произношение|talaffuz
+значение|ma'no
+пример|misol
+ошибка|xato
+оценка|baho
+история|tarix
+география|geografiya
+математика|matematika
+наука|ilm
+физика|fizika
+химия|kimyo
+биология|biologiya
+литература|adabiyot
+музыка|musiqa
+искусство|san'at
+спорт|sport
+футбол|futbol
+игра|o'yin
+команда|jamoa
+работа|ish
+зарплата|maosh
+компания|kompaniya
+встреча|uchrashuv
+проект|loyiha
+план|reja
+цель|maqsad
+мечта|orzu
+успех|muvaffaqiyat
+опыт|tajriba
+знание|bilim
+образование|ta'lim
+идея|g'oya
+проблема|muammo
+решение|yechim
+результат|natija
+возможность|imkoniyat
+выбор|tanlov
+правило|qoida
+закон|qonun
+свобода|erkinlik
+жизнь|hayot
+любовь|sevgi
+надежда|umid
+радость|quvonch
+сила|kuch
+энергия|energiya
+цена|narx
+деньги|pul
+бизнес|biznes
+подарок|sovg'a
+праздник|bayram
+свадьба|to'y
+культура|madaniyat
+новость|yangilik
+история|hikoya
+песня|qo'shiq
+фильм|film
+картина|rasm
+сообщение|xabar
+телефон|telefon
+компьютер|kompyuter
+ноутбук|noutbuk
+интернет|internet
+сайт|sayt
+пароль|parol
+экран|ekran
+клавиатура|klaviatura
+файл|fayl
+программа|dastur
+приложение|ilova
+код|kod
+данные|ma'lumotlar
+сеть|tarmoq
+камера|kamera
+телевизор|televizor
+радио|radio
+"""
+
+
+def parse_word_text(text: str, target: Dict[str, str]) -> None:
+    for line in text.splitlines():
+        cleaned = line.strip().lstrip("\ufeff")
+        if not cleaned or cleaned.startswith("#") or "|" not in cleaned:
+            continue
+        foreign, uz = cleaned.split("|", 1)
+        foreign, uz = foreign.strip(), uz.strip()
+        if foreign and uz:
+            target[foreign] = uz
+
+
+def load_dictionaries() -> Tuple[Dict[str, str], Dict[str, str]]:
+    en_dict: Dict[str, str] = {}
+    ru_dict: Dict[str, str] = {}
+    parse_word_text(ASOSIY_SOZLAR, en_dict)
+    parse_word_text(RUS_SOZLAR, ru_dict)
+
+    for path, target in ((EN_PERSONAL_FILE, en_dict), (RU_PERSONAL_FILE, ru_dict)):
+        if os.path.isfile(path):
+            try:
+                with open(path, encoding="utf-8-sig", errors="ignore") as f:
+                    parse_word_text(f.read(), target)
+            except OSError:
+                pass
+    return en_dict, ru_dict
+
+
+EN_DICT, RU_DICT = load_dictionaries()
+USERS: Dict[str, Dict[str, Any]] = {}
+
+
+def get_dict(lang: str) -> Dict[str, str]:
+    return RU_DICT if lang == "ru" else EN_DICT
+
+
+def add_word(lang: str, foreign: str, uzbek: str) -> Tuple[bool, str]:
+    foreign, uzbek = foreign.strip(), uzbek.strip()
+    if not foreign or not uzbek:
+        return False, "Bo'sh bo'lmasligi kerak."
+    if len(foreign) > 60 or len(uzbek) > 60:
+        return False, "Juda uzun (60 belgidan oshmasin)."
+    if "|" in foreign or "|" in uzbek or "\n" in (foreign + uzbek):
+        return False, "'|' belgisi va qator o'tkazish mumkin emas."
+
+    target_dict = RU_DICT if lang == "ru" else EN_DICT
+    target_file = RU_PERSONAL_FILE if lang == "ru" else EN_PERSONAL_FILE
+    with _DATA_LOCK:
+        target_dict[foreign] = uzbek
+        try:
+            with open(target_file, "a", encoding="utf-8") as f:
+                f.write(f"{foreign}|{uzbek}\n")
+        except OSError:
+            return True, "faylga saqlab bo'lmadi, bot ochiq turguncha ishlaydi"
+    return True, ""
+
+
+def load_users() -> None:
+    with _DATA_LOCK:
+        try:
+            with open(DATA_FILE, encoding="utf-8") as f:
+                raw = json.load(f)
+            if isinstance(raw, dict):
+                USERS.update(raw)
+        except (OSError, ValueError):
+            pass
+
+
+def save_users() -> None:
+    with _DATA_LOCK:
+        try:
+            tmp = DATA_FILE + ".tmp"
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump(USERS, f, ensure_ascii=False, indent=1)
+            os.replace(tmp, DATA_FILE)
+        except OSError as exc:
+            print("Ogohlantirish: statistikani saqlab bo'lmadi:", exc)
+
+
+def get_user(uid: Any, name: str = "") -> Dict[str, Any]:
+    with _DATA_LOCK:
+        u = USERS.setdefault(
+            str(uid),
+            {
+                "ism": name,
+                "lang": "en",
+                "testlar": 0,
+                "javoblar": 0,
+                "togri": 0,
+                "xp": 0,
+                "streak": 0,
+                "last_day": "",
+                "xato_sozlar": {},
+                "ru_xato_sozlar": {},
+            },
+        )
+        # Ensure backward compatibility with old bot_malumot.json files
+        u.setdefault("lang", "en")
+        u.setdefault("xp", u.get("togri", 0) * 10)
+        u.setdefault("streak", 0)
+        u.setdefault("last_day", "")
+        u.setdefault("xato_sozlar", {})
+        u.setdefault("ru_xato_sozlar", {})
+        if name:
+            u["ism"] = name
+        return u
+
+
+def touch_daily_streak(u: Dict[str, Any]) -> None:
+    today = datetime.date.today().isoformat()
+    yesterday = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
+    last_day = u.get("last_day", "")
+    if last_day == today:
+        return
+    if last_day == yesterday:
+        u["streak"] = int(u.get("streak", 0)) + 1
+    else:
+        u["streak"] = 1
+    u["last_day"] = today
+
+
+def get_level_info(xp: int) -> Tuple[int, str, int, int]:
+    """Returns (level, badge_title, current_level_xp, next_level_xp)."""
+    thresholds = [
+        (0, "🌱 Boshlang'ich"),
+        (100, "📘 Bilimdon"),
+        (300, "🔥 Faol o'quvchi"),
+        (600, "⚡ Ustoz"),
+        (1000, "🏆 Akademik"),
+        (1800, "👑 Poliglot"),
+    ]
+    level = 1
+    title = thresholds[0][1]
+    cur_floor = 0
+    next_cap = 100
+    for idx, (pts, label) in enumerate(thresholds):
+        if xp >= pts:
+            level = idx + 1
+            title = label
+            cur_floor = pts
+            next_cap = thresholds[idx + 1][0] if idx + 1 < len(thresholds) else pts + 500
+    return level, title, xp - cur_floor, max(1, next_cap - cur_floor)
+
+
+def get_hard_map(u: Dict[str, Any], lang: str) -> Dict[str, int]:
+    key = "ru_xato_sozlar" if lang == "ru" else "xato_sozlar"
+    return u.setdefault(key, {})
+
+
+def build_questions(
+    lang: str,
+    direction: str,
+    count: int,
+    only_keys: Optional[List[str]] = None,
+) -> List[Dict[str, Any]]:
+    """Build quiz questions for English ('en') or Russian ('ru').
+    direction: 'foreign-uz' (or 'en'/'en-uz'/'ru'/'ru-uz') or 'uz-foreign' (or 'uz').
+    """
+    lexicon = get_dict(lang)
+    to_uzbek = direction in ("en", "en-uz", "ru", "ru-uz", "foreign-uz")
+
+    if to_uzbek:
+        base = list(lexicon.keys()) if only_keys is None else [k for k in only_keys if k in lexicon]
+        pairs = [(word, {lexicon[word]}, word) for word in base]
+        pool = list(set(lexicon.values()))
+    else:
+        uz_to_foreign: Dict[str, set] = {}
+        for f_word, uz in lexicon.items():
+            uz_to_foreign.setdefault(uz, set()).add(f_word)
+        if only_keys is None:
+            items = list(uz_to_foreign.items())
+        else:
+            uzs = {lexicon[k] for k in only_keys if k in lexicon}
+            items = [(uz, uz_to_foreign[uz]) for uz in uzs]
+        pairs = [(uz, f_set, sorted(f_set)[0]) for uz, f_set in items]
+        pool = list(lexicon.keys())
+
+    questions: List[Dict[str, Any]] = []
+    for word, correct_set, key in random.sample(pairs, min(count, len(pairs))):
+        wrong_pool = [v for v in pool if v not in correct_set]
+        options = random.sample(wrong_pool, min(3, len(wrong_pool)))
+        options.append(random.choice(sorted(correct_set)))
+        random.shuffle(options)
+        questions.append(
+            {
+                "soz": word,
+                "togri": correct_set,
+                "variantlar": options,
+                "kalit": key,
+                "lang": lang,
+            }
+        )
+    return questions
+
+
+def search_words(query: str, lang: str = "all") -> List[Dict[str, str]]:
+    q = query.strip().lower()
+    if not q:
+        return []
+
+    exact: List[Dict[str, str]] = []
+    starts: List[Dict[str, str]] = []
+    contains: List[Dict[str, str]] = []
+
+    sources: List[Tuple[str, Dict[str, str]]] = []
+    if lang in ("all", "en"):
+        sources.append(("en", EN_DICT))
+    if lang in ("all", "ru"):
+        sources.append(("ru", RU_DICT))
+
+    for src_lang, lexicon in sources:
+        for f_word, uz in lexicon.items():
+            fl, ul = f_word.lower(), uz.lower()
+            entry = {"lang": src_lang, "word": f_word, "uz": uz}
+            if q == fl or q == ul:
+                exact.append(entry)
+            elif fl.startswith(q) or ul.startswith(q):
+                starts.append(entry)
+            elif q in fl or q in ul:
+                contains.append(entry)
+
+    starts.sort(key=lambda x: x["word"].lower())
+    contains.sort(key=lambda x: x["word"].lower())
+    return exact + starts + contains
+
+
+def word_of_the_day(lang: str = "en") -> Dict[str, str]:
+    lexicon = get_dict(lang)
+    keys = sorted(lexicon.keys())
+    if not keys:
+        return {"word": "knowledge", "uz": "bilim", "lang": lang}
+    day_idx = datetime.date.today().toordinal() % len(keys)
+    w = keys[day_idx]
+    return {"word": w, "uz": lexicon[w], "lang": lang}
